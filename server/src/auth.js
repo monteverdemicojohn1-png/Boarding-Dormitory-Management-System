@@ -17,7 +17,13 @@ export function verifyPassword(password, stored) {
 
 export function createSession(adminId) {
   const token = crypto.randomBytes(32).toString('hex');
-  sessions.set(token, { adminId, expiresAt: Date.now() + 8 * 60 * 60 * 1000 });
+  sessions.set(token, { role: 'admin', adminId, expiresAt: Date.now() + 8 * 60 * 60 * 1000 });
+  return token;
+}
+
+export function createTenantSession(tenantId) {
+  const token = crypto.randomBytes(32).toString('hex');
+  sessions.set(token, { role: 'tenant', tenantId, expiresAt: Date.now() + 8 * 60 * 60 * 1000 });
   return token;
 }
 
@@ -36,7 +42,14 @@ export function extractToken(req) {
 
 export function requireAuth(req, res, next) {
   const session = getSession(extractToken(req));
-  if (!session) return res.status(401).json({ error: 'Unauthorized. Please log in again.' });
+  if (!session || session.role !== 'admin') return res.status(401).json({ error: 'Unauthorized. Please log in again.' });
   req.adminId = session.adminId;
+  next();
+}
+
+export function requireTenantAuth(req, res, next) {
+  const session = getSession(extractToken(req));
+  if (!session || session.role !== 'tenant') return res.status(401).json({ error: 'Unauthorized. Please log in again.' });
+  req.tenantId = session.tenantId;
   next();
 }

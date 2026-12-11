@@ -32,6 +32,10 @@ online platform that runs in the browser.
 - **Payment Monitoring** — record Cash and GCash payments with GCash reference numbers.
 - **Reports** — monthly collections, room occupancy, and outstanding balances.
 - **Admin Login** — protected administrator access.
+- **Visitor Log** — check visitors in and out and associate visits with tenants.
+- **Maintenance Requests** — prioritize, assign, track, and resolve room or tenant issues.
+- **Overdue Rent Alerts** — identify tenants with unpaid balances on the dashboard and reports.
+- **Tenant Portal** — tenant sign-in, payment history, balance information, and maintenance submissions.
 
 > This system records GCash payments for verification and tracking. It does not process live GCash API transactions.
 

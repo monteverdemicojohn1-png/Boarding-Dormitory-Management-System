@@ -41,3 +41,41 @@ CREATE TABLE IF NOT EXISTS payments (
   notes VARCHAR(255),
   FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS tenant_accounts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT NOT NULL UNIQUE,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS visitors (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT NULL,
+  visitor_name VARCHAR(100) NOT NULL,
+  contact_number VARCHAR(20),
+  purpose VARCHAR(255),
+  arrived_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  departed_at TIMESTAMP NULL,
+  recorded_by INT NULL,
+  FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE SET NULL,
+  FOREIGN KEY (recorded_by) REFERENCES admins(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS maintenance_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tenant_id INT NULL,
+  room_id INT NULL,
+  category VARCHAR(50) NOT NULL,
+  description TEXT NOT NULL,
+  priority ENUM('low','normal','high','urgent') NOT NULL DEFAULT 'normal',
+  status ENUM('open','in_progress','resolved','cancelled') NOT NULL DEFAULT 'open',
+  resolution TEXT,
+  estimated_cost DECIMAL(10,2) NULL,
+  requested_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  resolved_at TIMESTAMP NULL,
+  FOREIGN KEY (tenant_id) REFERENCES tenants(id) ON DELETE SET NULL,
+  FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE SET NULL
+);

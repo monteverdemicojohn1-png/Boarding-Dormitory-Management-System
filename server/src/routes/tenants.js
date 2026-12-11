@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
-import { requireAuth } from '../auth.js';
+import { requireAuth, hashPassword } from '../auth.js';
 import { wrap, balanceFor, syncRoomStatus } from '../helpers.js';
 
 const router = Router();
@@ -72,6 +72,21 @@ router.patch('/:id', wrap(async (req, res) => {
 router.post('/:id/move-out', wrap(async (req, res) => {
   const [rows] = await pool.query('SELECT * FROM tenants WHERE id = ?', [req.params.id]);
   if (!rows.length) return res.status(404).json({ error: 'Tenant not found.' });
+
+  router.post('/:id/account', wrap(async (req, res) => {
+    const { username, password } = req.body || {};
+    if (!String(username || '').trim() || !String(password || '').trim()) {
+      return res.status(400).json({ error: 'Username and password are required.' });
+    }
+    if (String(password).length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    const [tenants] = await pool.query('SELECT id FROM tenants WHERE id = ? AND status = ?', [req.params.id, 'active']);
+    if (!tenants.length) return res.status(404).json({ error: 'Active tenant not found.' });
+    await pool.query(
+      'INSERT INTO tenant_accounts (tenant_id, username, password_hash) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE username = VALUES(username), password_hash = VALUES(password_hash)',
+      [req.params.id, username.trim(), hashPassword(password)]
+    );
+    res.json({ ok: true, username: username.trim() });
+  }));
   if (rows[0].status !== 'active') return res.status(400).json({ error: 'This tenant already moved out.' });
   await pool.query("UPDATE tenants SET status = 'moved_out', move_out_date = CURDATE() WHERE id = ?", [req.params.id]);
   await syncRoomStatus(rows[0].room_id);

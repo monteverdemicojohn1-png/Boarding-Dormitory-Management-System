@@ -6,6 +6,10 @@ import Tenants from './pages/Tenants';
 import Rooms from './pages/Rooms';
 import Payments from './pages/Payments';
 import Reports from './pages/Reports';
+import Visitors from './pages/Visitors';
+import Maintenance from './pages/Maintenance';
+import TenantLogin from './pages/TenantLogin';
+import TenantPortal from './pages/TenantPortal';
 import { getToken } from './api';
 
 function Protected({ children }) {
@@ -17,6 +21,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/tenant-login" element={<TenantLogin />} />
+      <Route path="/tenant" element={<TenantPortal />} />
       <Route
         element={
           <Protected>

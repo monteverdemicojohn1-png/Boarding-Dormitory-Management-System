@@ -23,6 +23,8 @@ export default function Layout() {
           <NavLink to="/rooms">Rooms</NavLink>
           <NavLink to="/payments">Payments</NavLink>
           <NavLink to="/reports">Reports</NavLink>
+          <NavLink to="/visitors">Visitors</NavLink>
+          <NavLink to="/maintenance">Maintenance</NavLink>
         </nav>
         <button className="btn btn-ghost btn-block" onClick={logout}>Log out</button>
       </aside>

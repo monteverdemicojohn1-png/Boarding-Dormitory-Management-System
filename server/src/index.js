@@ -8,6 +8,9 @@ import tenantsRouter from './routes/tenants.js';
 import roomsRouter from './routes/rooms.js';
 import paymentsRouter from './routes/payments.js';
 import reportsRouter from './routes/reports.js';
+import visitorsRouter from './routes/visitors.js';
+import maintenanceRouter from './routes/maintenance.js';
+import tenantPortalRouter from './routes/tenant_portal.js';
 
 dotenv.config();
 
@@ -34,6 +37,20 @@ app.post('/api/admin/logout', requireAuth, (req, res) => {
   res.json({ ok: true });
 });
 
+app.get('/api/overdue', requireAuth, wrap(async (req, res) => {
+  const [actives] = await pool.query(
+    `SELECT t.*, r.room_number, r.monthly_rent FROM tenants t
+     LEFT JOIN rooms r ON r.id = t.room_id WHERE t.status = 'active'`
+  );
+  const overdue = [];
+  for (const tenant of actives) {
+    const b = await balanceFor(tenant);
+    if (b.balance > 0) overdue.push({ ...tenant, ...b });
+  }
+  overdue.sort((a, b) => b.balance - a.balance);
+  res.json(overdue);
+}));
+
 app.get('/api/dashboard', requireAuth, wrap(async (req, res) => {
   const [roomRows] = await pool.query('SELECT status, COUNT(*) AS count FROM rooms GROUP BY status');
   const [tenantRows] = await pool.query("SELECT COUNT(*) AS count FROM tenants WHERE status = 'active'");
@@ -52,6 +69,9 @@ app.use('/api/tenants', tenantsRouter);
 app.use('/api/rooms', roomsRouter);
 app.use('/api/payments', paymentsRouter);
 app.use('/api/reports', reportsRouter);
+app.use('/api/visitors', visitorsRouter);
+app.use('/api/maintenance', maintenanceRouter);
+app.use('/api/tenant', tenantPortalRouter);
 
 app.use((err, req, res, next) => {
   console.error(err);
